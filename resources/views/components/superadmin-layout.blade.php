@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Superadmin - SIPESMA' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+         @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body class="bg-[#F8F9FC] font-sans text-gray-800 antialiased flex min-h-screen">
 
+<body class="bg-[#F8F9FC] font-sans text-gray-800 antialiased flex min-h-screen">
     <!-- SIDEBAR NAVIGASI SUPERADMIN -->
     <aside class="w-64 bg-white border-r border-gray-100 flex flex-col justify-between shadow-xs flex-shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
         <div class="p-6">
@@ -55,13 +54,12 @@
                 <div class="text-xs font-bold text-gray-900 truncate">{{ auth()->user()->nama }}</div>
                 <div class="text-[10px] text-gray-400 truncate">{{ auth()->user()->email_kampus }}</div>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition">
-                    <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    <span>Keluar Sistem</span>
-                </button>
-            </form>
+            <button type="button"
+                    onclick="window.dispatchEvent(new CustomEvent('open-logout-modal'))"
+                    class="w-full flex items-center px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 transition">
+                <svg class="w-4 h-4 mr-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Keluar Sistem</span>
+            </button>
         </div>
     </aside>
 
@@ -83,6 +81,45 @@
 
         {{ $slot }}
     </main>
-
+    
+    <!-- POP-UP KONFIRMASI LOGOUT -->
+    <div x-data="{ open: false }"
+         @open-logout-modal.window="open = true"
+         @keydown.escape.window="open = false"
+         x-show="open"
+         x-cloak
+         class="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-gray-100"
+             @click.away="open = false">
+            <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-black text-gray-900 mb-1">Yakin Ingin Keluar?</h3>
+            <p class="text-xs text-gray-400 mb-6 leading-relaxed">
+                Sesi login Anda akan diakhiri dan Anda akan diarahkan kembali ke halaman masuk.
+            </p>
+            <div class="flex space-x-3">
+                <button type="button" @click="open = false"
+                        class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-bold text-xs hover:bg-gray-50 transition">
+                    Batal
+                </button>
+                <form method="POST" action="{{ route('logout') }}" class="flex-1">
+                    @csrf
+                    <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition shadow-xs">
+                        Ya, Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

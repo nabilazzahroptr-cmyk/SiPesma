@@ -6,8 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'SIPESMA - Pelayanan Surat Berbasis Digital' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
+        [x-cloak] { display: none !important; }
         /* Animasi notifikasi */
         .notif-item-enter { animation: notifSlideIn 0.3s ease-out; }
         .notif-item-leave { animation: notifSlideOut 0.35s ease-in forwards; }
@@ -43,7 +43,7 @@
                     id: {{ $n->id }},
                     title: '{{ addslashes($n->title) }}',
                     message: '{{ addslashes(Str::limit($n->message, 60)) }}',
-                    url: '{{ $n->url ?? '#' }}',
+                    url: '{{ $n->url ? (parse_url($n->url, PHP_URL_PATH) ?: '#') : '#' }}',
                     is_read: {{ $n->is_read ? 'true' : 'false' }},
                     removing: false
                 },
@@ -144,7 +144,7 @@
                             <span>Layanan</span>
                             <svg class="w-3.5 h-3.5 ml-1 transition-transform" :class="{'rotate-180': openLayanan}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
-                        <div x-show="openLayanan" x-transition class="absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+                        <div x-show="openLayanan" x-cloak x-transition class="absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
                             @forelse($navServices as $navSrv)
                                 <a href="{{ route('user.services.show', $navSrv->slug) }}"
                                    class="block px-4 py-2.5 text-xs font-bold transition {{ request()->is('layanan/' . $navSrv->slug) ? 'bg-purple-50 text-[#5B4E96]' : 'text-gray-700 hover:bg-purple-50 hover:text-[#5B4E96]' }}">
@@ -175,7 +175,7 @@
                         <button @click="openNotifDropdown()" class="relative p-2 text-gray-500 hover:text-[#5B4E96] transition">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                             <!-- Badge angka (hilang setelah di-klik) -->
-                            <span x-show="badgeCount > 0"
+                            <span x-show="badgeCount > 0" x-cloak
                                   x-transition:leave="transition ease-in duration-300"
                                   x-transition:leave-start="opacity-100 scale-100"
                                   x-transition:leave-end="opacity-0 scale-0"
@@ -185,7 +185,7 @@
                         </button>
 
                         <!-- Dropdown Notifikasi -->
-                        <div x-show="openNotif" @click.away="openNotif = false"
+                        <div x-show="openNotif" x-cloak @click.away="openNotif = false"
                              x-transition:enter="transition ease-out duration-200"
                              x-transition:enter-start="opacity-0 translate-y-2 scale-95"
                              x-transition:enter-end="opacity-100 translate-y-0 scale-100"
@@ -257,7 +257,7 @@
                             </div>
                         </button>
 
-                        <div x-show="openProfile" x-transition class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+                        <div x-show="openProfile" x-cloak x-transition class="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
                             <div class="px-4 py-2 border-b border-gray-100">
                                 <div class="text-xs font-black text-gray-800">{{ auth()->user()->nama }}</div>
                                 <div class="text-[10px] text-gray-500">{{ auth()->user()->email_kampus }}</div>
@@ -265,12 +265,11 @@
                             <a href="{{ route('user.settings') }}" class="block px-4 py-2 text-xs font-bold text-gray-700 hover:bg-purple-50 hover:text-[#5B4E96]">
                                 Pengaturan Akun
                             </a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">
-                                    Keluar (Logout)
-                                </button>
-                            </form>
+                            <button type="button"
+                                    @click="openProfile = false; window.dispatchEvent(new CustomEvent('open-logout-modal'))"
+                                    class="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">
+                                Keluar (Logout)
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -290,5 +289,45 @@
             <p>Pusat Data & Sistem Informasi Akademik</p>
         </div>
     </footer>
+
+        <!-- POP-UP KONFIRMASI LOGOUT -->
+    <div x-data="{ open: false }"
+         @open-logout-modal.window="open = true"
+         @keydown.escape.window="open = false"
+         x-show="open"
+         x-cloak
+         class="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-gray-100"
+             @click.away="open = false">
+            <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 mx-auto flex items-center justify-center mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-black text-gray-900 mb-1">Yakin Ingin Keluar?</h3>
+            <p class="text-xs text-gray-400 mb-6 leading-relaxed">
+                Sesi login Anda akan diakhiri dan Anda akan diarahkan kembali ke halaman masuk.
+            </p>
+            <div class="flex space-x-3">
+                <button type="button" onclick="open = false"
+                        class="flex-1 py-2.5 rounded-xl border border-gray-200 text-gray-700 font-bold text-xs hover:bg-gray-50 transition">
+                    Batal
+                </button>
+                <form method="POST" action="{{ route('logout') }}" class="flex-1">
+                    @csrf
+                    <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition shadow-xs">
+                        Ya, Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

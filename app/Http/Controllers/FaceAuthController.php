@@ -161,8 +161,9 @@ class FaceAuthController extends Controller
                 'status'       => 'success',
             ]);
 
-            Auth::login($user);
+            Auth::login($user, true);
             $request->session()->regenerate();
+            $request->session()->save();
 
             return response()->json([
                 'status'   => 'success',

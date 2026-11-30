@@ -31,8 +31,8 @@
                 </div>
 
                 <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
-                    @if($n->url)
-                        <a href="{{ $n->url }}" class="px-3.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-[#5B4E96] font-bold text-xs rounded-xl transition">
+                        @if($n->url)
+                        <a href="{{ route('admin.notifications.open', $n) }}" class="px-3.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-[#5B4E96] font-bold text-xs rounded-xl transition">
                             Tinjau Surat &rarr;
                         </a>
                     @endif

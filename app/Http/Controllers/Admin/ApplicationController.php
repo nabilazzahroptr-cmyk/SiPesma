@@ -161,7 +161,7 @@ class ApplicationController extends Controller
     {
         if ($application->service_id !== Auth::user()->service_id) abort(403);
 
-        $application->update(['status' => 'diverifikasi']);
+        $application->update(['status' => 'diverifikasi', 'last_follow_up_at' => null]);
 
         // Catat Audit Log
         ActivityLog::record(
@@ -191,8 +191,9 @@ class ApplicationController extends Controller
         ]);
 
         $application->update([
-            'status'        => 'ditolak',
-            'catatan_admin' => $request->alasan,
+            'status'            => 'ditolak',
+            'catatan_admin'     => $request->alasan,
+            'last_follow_up_at' => null,
         ]);
 
         ActivityLog::record(
@@ -216,7 +217,7 @@ class ApplicationController extends Controller
     {
         if ($application->service_id !== Auth::user()->service_id) abort(403);
 
-        $application->update(['status' => 'dikerjakan']);
+        $application->update(['status' => 'dikerjakan', 'last_follow_up_at' => null]);
 
         ActivityLog::record(
             'Mengerjakan Surat',
@@ -248,10 +249,11 @@ class ApplicationController extends Controller
         $fileContent = Storage::get($path);
 
         $application->update([
-            'status'               => 'selesai',
-            'completed_letter_path'=> $path,
-            'verification_hash'    => hash('sha256', $fileContent),
-            'catatan_admin'        => $request->catatan_admin,
+            'status'                => 'selesai',
+            'completed_letter_path' => $path,
+            'verification_hash'     => hash('sha256', $fileContent),
+            'catatan_admin'         => $request->catatan_admin,
+            'last_follow_up_at'     => null,
         ]);
 
         ActivityLog::record(
@@ -284,6 +286,7 @@ class ApplicationController extends Controller
         ]);
 
         $application->status = $request->status;
+        $application->last_follow_up_at = null;
         $application->catatan_admin = $request->catatan_admin;
 
         // Jika status diubah jadi Selesai dan mengunggah surat resmi PDF
@@ -378,6 +381,12 @@ class ApplicationController extends Controller
     public function show(Application $application)
     {
         if ($application->service_id !== Auth::user()->service_id) abort(403);
+
+        // Hilangkan tanda Follow-Up Aktif begitu petugas membuka detail surat
+        if ($application->last_follow_up_at) {
+            $application->update(['last_follow_up_at' => null]);
+        }
+
         $application->load(['user', 'letterType', 'service']);
         return view('admin.applications.show', compact('application'));
     }
@@ -442,6 +451,19 @@ class ApplicationController extends Controller
         return view('admin.notifikasi', compact('notifications'));
     }
 
+    public function openNotification(Notification $notification)
+    {
+        if ($notification->user_id !== Auth::id()) abort(403);
+
+        $target = $notification->url
+            ? (parse_url($notification->url, PHP_URL_PATH) ?: route('admin.dashboard'))
+            : route('admin.dashboard');
+
+        $notification->delete();
+
+        return redirect($target);
+    }
+    
     public function destroyNotification(Notification $notification)
     {
         if ($notification->user_id !== Auth::id()) abort(403);

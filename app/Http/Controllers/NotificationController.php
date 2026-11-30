@@ -18,7 +18,11 @@ class NotificationController extends Controller
         $notification->is_read = true;
         $notification->save();
 
-        return redirect($notification->url ?? route('dashboard'));
+        $target = $notification->url
+            ? (parse_url($notification->url, PHP_URL_PATH) ?: route('user.home'))
+            : route('user.home');
+
+        return redirect($target);
     }
 
     // Tandai semua notifikasi sudah dibaca (AJAX-friendly)

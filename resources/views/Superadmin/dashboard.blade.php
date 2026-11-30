@@ -97,11 +97,11 @@
         <!-- Pratinjau Tampilan di Halaman User -->
         <div class="mb-4 p-4 rounded-2xl bg-gradient-to-r from-[#5B4E96] to-[#786BAE] text-white">
             <span class="text-[10px] uppercase tracking-wider text-purple-200 font-bold block mb-2">Pratinjau di Beranda Mahasiswa:</span>
-            <div x-show="isActive" class="inline-flex items-center bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold">
+            <div x-show="isActive" x-cloak class="inline-flex items-center bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-bold">
                 <svg class="w-4 h-4 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                 <span x-text="bannerText || 'Teks pengumuman kosong...'"></span>
             </div>
-            <div x-show="!isActive" class="text-xs text-purple-200 italic">
+            <div x-show="!isActive" x-cloak class="text-xs text-purple-200 italic">
                 (Label pengumuman sedang disembunyikan dari beranda mahasiswa)
             </div>
         </div>

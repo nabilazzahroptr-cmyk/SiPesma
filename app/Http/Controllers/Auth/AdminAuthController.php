@@ -35,8 +35,9 @@ class AdminAuthController extends Controller
             return back()->withErrors(['email_kampus' => 'Akun Admin Anda sedang dinonaktifkan oleh Superadmin.']);
         }
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->save();
 
         LoginLog::create([
             'user_id'      => $user->id,
@@ -46,6 +47,6 @@ class AdminAuthController extends Controller
             'status'       => 'success',
         ]);
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->route('admin.dashboard');
     }
 }

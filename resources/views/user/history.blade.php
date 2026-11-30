@@ -69,7 +69,7 @@
                     class="px-5 py-2.5 font-bold rounded-2xl text-xs flex items-center space-x-2 transition-all duration-200 flex-shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 <span x-show="selectedIds.length < 2">Unduh ZIP (Pilih min. 2)</span>
-                <span x-show="selectedIds.length >= 2" x-text="'Unduh ZIP (' + selectedIds.length + ' Surat Terpilih)'"></span>
+                <span x-show="selectedIds.length >= 2" x-cloak x-text="'Unduh ZIP (' + selectedIds.length + ' Surat Terpilih)'"></span>
             </button>
         </div>
 
@@ -121,8 +121,7 @@
         </div>
 
         <!-- 4. TOOLBAR KETIKA SUDAH CENTANG CHECKBOX (PILIH SEMUA & BATALKAN) -->
-        <div x-show="selectedIds.length > 0" x-transition class="mb-4 p-3.5 bg-purple-50/90 border border-purple-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div class="flex items-center space-x-2.5">
+<div x-show="selectedIds.length > 0" x-cloak x-transition class="mb-4 p-3.5 bg-purple-50/90 border border-purple-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-xs">            <div class="flex items-center space-x-2.5">
                 <span class="w-6 h-6 rounded-lg bg-[#5B4E96] text-white font-black text-xs flex items-center justify-center shadow-xs" x-text="selectedIds.length"></span>
                 <span class="text-xs font-bold text-[#5B4E96]">Surat Selesai Dipilih</span>
                 <span class="text-[11px] text-gray-400 font-medium" x-show="selectedIds.length < 2">(Pilih minimal 2 surat untuk mengaktifkan tombol Unduh ZIP)</span>

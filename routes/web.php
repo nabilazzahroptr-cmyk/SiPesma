@@ -18,7 +18,7 @@ use App\Http\Controllers\Public\VerificationController;
 use App\Http\Controllers\SecureDownloadController;
 use App\Http\Controllers\NotificationController;
 
-// 1. HALAMAN UTAMA WEB = LANGSUNG LOGIN SCAN WAJAH (GAMBAR B)
+// 1. HALAMAN UTAMA WEB 
 Route::get('/', [FaceAuthController::class, 'showLoginForm'])->name('login');
 Route::get('/login', [FaceAuthController::class, 'showLoginForm']);
 Route::get('/login-face', [FaceAuthController::class, 'showLoginForm'])->name('face.login.form');
@@ -31,7 +31,7 @@ Route::post('/login-face/verify', [FaceAuthController::class, 'verifyFace'])->na
 Route::get('/login-password', [AuthenticatedSessionController::class, 'create'])->name('login.password');
 Route::post('/login-password', [AuthenticatedSessionController::class, 'store']);
 
-// Registrasi Mahasiswa (Gambar D)
+// Registrasi Mahasiswa
 Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store']);
 
@@ -52,7 +52,7 @@ Route::get('/verifikasi/{tracking_code}', [VerificationController::class, 'verif
 Route::get('/secure-download/{application}/{key}', [SecureDownloadController::class, 'downloadAttachment'])->middleware(['auth', 'throttle:30,1'])->name('secure.download');
 
 // ==================== AREA LOGIN MAHASISWA ====================
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'student'])->group(function () {
     Route::get('/home', [HomeController::class, 'index'])->name('user.home');
     Route::get('/face-registration', [FaceAuthController::class, 'showRegistrationForm'])->name('face.register.form');
     Route::post('/face-registration', [FaceAuthController::class, 'storeFaceDescriptor'])->name('face.register.store');
@@ -63,7 +63,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/permohonan/{tracking_code}', [UserApplicationController::class, 'showTracking'])->name('user.applications.tracking');
     Route::post('/permohonan/{application}/follow-up', [UserApplicationController::class, 'followUp'])->name('user.applications.followup');
 
-    // Menu Draf (Fitur Baru)
+    // Menu Draf
     Route::get('/draf', [UserApplicationController::class, 'draftsIndex'])->name('user.drafts.index');
     Route::post('/draf/store', [UserApplicationController::class, 'saveDraft'])->name('user.drafts.store');
     Route::delete('/draf/{application}', [UserApplicationController::class, 'destroyDraft'])->name('user.drafts.destroy');
@@ -78,12 +78,15 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/pengaturan-akun/password', [AccountSettingsController::class, 'updatePassword'])->name('user.settings.password');
     Route::put('/pengaturan-akun/lockout', [AccountSettingsController::class, 'updateLockoutDuration'])->name('user.settings.lockout');
     Route::delete('/pengaturan-akun/delete', [AccountSettingsController::class, 'deleteAccount'])->name('user.settings.delete');
+});
 
+// ==================== ROUTE BERSAMA SEMUA ROLE LOGIN ====================
+Route::middleware(['auth'])->group(function () {
     Route::get('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
     Route::delete('/notifications/destroy-all', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroySingle'])->name('notifications.destroy');
-    
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
 
@@ -116,6 +119,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     // 5. Notifikasi Admin
     Route::get('/notifikasi', [AdminApplicationController::class, 'notificationsIndex'])->name('notifications.index');
+    Route::get('/notifikasi/{notification}/buka', [AdminApplicationController::class, 'openNotification'])->name('notifications.open');
     Route::delete('/notifikasi/{notification}', [AdminApplicationController::class, 'destroyNotification'])->name('notifications.destroy');
     Route::delete('/notifikasi-destroy-all', [AdminApplicationController::class, 'destroyAllNotifications'])->name('notifications.destroy-all');
 

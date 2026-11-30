@@ -31,8 +31,9 @@ class SuperadminAuthController extends Controller
             return back()->withErrors(['email_kampus' => 'Akses terlarang! Kredensial Superadmin salah.']);
         }
 
-        Auth::login($user);
+        Auth::login($user, true);
         $request->session()->regenerate();
+        $request->session()->save();
 
         LoginLog::create([
             'user_id'      => $user->id,
@@ -42,6 +43,6 @@ class SuperadminAuthController extends Controller
             'status'       => 'success',
         ]);
 
-        return redirect()->intended(route('superadmin.dashboard'));
+        return redirect()->route('superadmin.dashboard');
     }
 }
